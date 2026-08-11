@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>รายงานสถานะชั้นวางสินค้า (ระบบ Lot & Quantity)</title>
+  <style>
+    :root{--ink:#102926;--cream:#f4f1e9;--paper:#fbfaf6;--mint:#b9efdb;--coral:#ff826c}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,"Noto Sans Thai",sans-serif}button,input,textarea{font:inherit}main{max-width:1500px;margin:auto;padding:25px 4vw 50px}.top{display:flex;align-items:center;gap:15px;padding-bottom:20px;border-bottom:2px solid var(--ink)}.logo{display:grid;place-items:center;width:55px;height:55px;border-radius:14px;background:var(--ink);color:#fff;font-size:27px}h1,h2,h3,p{margin-top:0}h1{margin-bottom:3px;font-size:clamp(23px,3vw,37px)}.sub{margin:0;color:#62716d;font-size:13px}.actions{margin-left:auto;display:flex;gap:8px}.actions button,.rooms button,.filters button{border:1.5px solid var(--ink);border-radius:9px;background:#fff;font-weight:800;cursor:pointer}.actions button{padding:9px 12px;font-size:11px}.actions .admin{background:var(--mint)}.rooms{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0}.rooms button{padding:12px}.rooms button.active{background:var(--ink);color:#fff;box-shadow:3px 3px 0 var(--mint)}.summary{display:grid;grid-template-columns:repeat(3,1fr) 1.5fr;gap:12px;margin:20px 0}.card{min-height:120px;padding:18px;border:1.5px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink)}.card p{margin-bottom:7px;font-size:12px;font-weight:800}.card strong{font-size:40px}.total{background:var(--ink);color:#fff}.emptyCard{background:var(--mint)}.fullCard{background:var(--coral)}.capacity{background:var(--paper)}.bar{height:13px;margin:10px 0;border:1px solid var(--ink);border-radius:99px;background:#dfe4df;overflow:hidden}.bar i{display:block;height:100%;background:var(--coral)}.workspace{padding:22px;border:1.5px solid var(--ink);border-radius:18px;background:var(--paper);box-shadow:5px 5px 0 var(--ink)}.notice{display:flex;gap:10px;margin-bottom:16px;padding:12px;border:1px solid var(--ink);border-radius:99px;background:#e9f3ef}.notice.locked{background:#ffe2dc}.notice b,.notice small{display:block}.head{display:flex;align-items:end;justify-content:space-between}.filters{display:flex;gap:5px}.filters button{padding:8px 12px;font-size:11px}.filters button.active{background:var(--ink);color:#fff}.racks{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:17px}.rack{overflow:hidden;border:1.5px solid var(--ink);border-radius:11px;background:#e6e5dc}.rackHead{display:flex;justify-content:space-between;padding:11px 13px;background:var(--ink);color:#fff;font-weight:800}.rackHead small{color:#bad0ca}.list{display:grid;gap:8px;padding:10px}
+    
+    /* ปรับแต่งความกว้างและมิติของชั้นวางเพื่อรองรับข้อมูลที่ชัดเจนขึ้น */
+    .shelf{display:grid;grid-template-columns:100px 1fr auto;align-items:center;min-height:76px;padding:8px 12px;border:1.5px solid var(--ink);border-radius:9px;font-weight:900;cursor:pointer;text-align:left;gap:8px}.shelf.empty{background:var(--mint)}.shelf.full{background:#fff8f6;border-color:#d34836}.shelf:disabled{cursor:not-allowed;filter:saturate(.5);opacity:.72}
+    
+    /* ปรับแต่งทิศทางและสไตล์ของ Lot และ จำนวน ให้เด่นชัด */
+    .crateInfo{display:flex;flex-direction:column;gap:3px;font-size:12px;line-height:1.3;overflow:hidden}.crateInfo .lotTag{color:#0f4c81;background:#e2f0fd;padding:2px 6px;border-radius:4px;display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #b6d4f5}.crateInfo .qtyTag{color:#a83222;background:#fde8e5;padding:2px 6px;border-radius:4px;display:inline-block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid #f9c2bc;font-size:13px}.crateInfo .emptyTag{color:#888;font-weight:normal;font-style:italic}
+    
+    .status{text-align:right;padding:4px 8px;font-size:11px;font-weight:bold;border-radius:6px;background:rgba(0,0,0,0.05);white-space:nowrap}.modalBg{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:16px;background:#0a201dba}.modal{position:relative;width:min(480px,100%);max-height:92vh;overflow:auto;padding:25px;border:2px solid var(--ink);border-radius:16px;background:var(--paper);box-shadow:7px 7px 0 var(--mint)}.close{position:absolute;right:12px;top:10px;border:0;background:transparent;font-size:26px;cursor:pointer}.modal label{display:grid;gap:5px;margin:12px 0;font-size:12px;font-weight:800}.modal input,.modal textarea{padding:10px;border:1.5px solid var(--ink);border-radius:7px}.primary{width:100%;padding:10px;border:1.5px solid var(--ink);border-radius:8px;background:var(--ink);color:#fff;font-weight:800;cursor:pointer}.btn-danger{background:#ff826c;color:var(--ink);margin-top:8px}.error{color:#a12c1d;font-size:12px}.adminTools{display:grid;grid-template-columns:1fr 1fr;gap:7px}.adminTools button{padding:10px;border:1.5px solid var(--ink);border-radius:8px;font-weight:800;cursor:pointer}.zones{display:grid;grid-template-columns:1fr 1fr;gap:6px}.zoneRow{display:flex;justify-content:space-between;align-items:center;padding:8px;border:1px solid #ccd5cf;border-radius:7px}.zoneRow button{border:0;border-radius:5px;background:#ffe0d9;color:#9b2b1e;font-weight:800;cursor:pointer}.hide{display:none!important}@media(max-width:1100px){.racks{grid-template-columns:repeat(2,1fr)}}@media(max-width:900px){.racks{grid-template-columns:repeat(2,1fr)}.summary{grid-template-columns:repeat(3,1fr)}.capacity{grid-column:1/-1}}@media(max-width:600px){main{padding:13px 10px 35px}.top{flex-wrap:wrap}.actions{width:100%;margin:0}.actions button{flex:1}.rooms{grid-template-columns:1fr 1fr}.summary{gap:6px}.card{min-height:100px;padding:10px}.card strong{font-size:30px}.workspace{padding:13px}.head{align-items:stretch;flex-direction:column;gap:10px}.filters button{flex:1}.racks{grid-template-columns:1fr}.zones{grid-template-columns:1fr}}
+    .overviewGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0 25px}.roomSummary{padding:15px;border:1.5px solid var(--ink);border-radius:11px;background:#fff;cursor:pointer}.roomSummary h3{display:flex;justify-content:space-between;margin-bottom:12px}.roomSummary h3 span{font-size:11px;color:#667570}.roomMetrics{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.roomMetrics div{padding:8px 5px;border-radius:7px;background:#eef0eb;text-align:center}.roomMetrics b,.roomMetrics small{display:block}.roomMetrics b{font-size:20px}.roomMetrics small{font-size:9px;color:#677570}.roomProgress{height:9px;margin-top:11px;border:1px solid var(--ink);border-radius:99px;background:#dfe4df;overflow:hidden}.roomProgress i{display:block;height:100%;background:var(--coral)}.chartTitle{margin:5px 0 16px}.chart{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;min-height:260px;padding:15px 15px 0;border-bottom:2px solid var(--ink);background:repeating-linear-gradient(to top,transparent 0,transparent 24%,#d9dfda 25%)}.chartCol{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}.chartValue{font-weight:900}.chartBar{width:min(76px,72%);min-height:2px;border:1.5px solid var(--ink);border-bottom:0;border-radius:7px 7px 0 0;background:var(--coral)}.chartLabel{padding:7px 0;font-size:11px;font-weight:800}.overviewHint{color:#667570;font-size:11px;text-align:center}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="logo">❄</div>
+    <div><h1>รายงานสถานะชั้นวางสินค้า</h1><p class="sub" id="subtitle"></p></div>
+    <div class="actions">
+      <button id="staffBtn">👤 เข้าสู่ระบบพนักงาน</button>
+      <button class="admin" id="adminBtn">🔒 ADMIN</button>
+    </div>
+  </header>
+  <nav class="rooms" id="rooms"></nav>
+  <section class="summary">
+    <article class="card total"><p>LOCATION ทั้งหมด</p><strong id="total">0</strong></article>
+    <article class="card emptyCard"><p>ว่างพร้อมวาง</p><strong id="empty">0</strong></article>
+    <article class="card fullCard"><p>มีสินค้าแล้ว</p><strong id="full">0</strong></article>
+    <article class="card capacity"><p>การใช้พื้นที่ <b id="percent">0%</b></p><div class="bar"><i id="bar"></i></div><small id="remain"></small></article>
+  </section>
+  <section class="workspace">
+    <div id="notice" class="notice"></div>
+    <div class="head">
+      <div><small>LOCATION MAP</small><h2>แผนผังโซนจัดเก็บ</h2></div>
+      <div class="filters" id="filters">
+        <button data-filter="all" class="active">ทั้งหมด</button>
+        <button data-filter="empty">ว่าง</button>
+        <button data-filter="full">มีสินค้า</button>
+      </div>
+    </div>
+    <div class="racks" id="racks"></div>
+  </section>
+</main>
+<div id="modalRoot"></div>
+
+<script>
+const STAFF_PIN='5678', ADMIN_PIN='1234';
+let room=0, filter='all', staff=false, admin=false, locked=localStorage.getItem('cold-room-locked')==='true', shelves=[];
+
+// กำหนดข้อมูลเริ่มต้น โดยเพิ่ม field: lotNo และ qty
+const defaults=()=>['A','B','C','D','E','F','G'].flatMap(z=>['U','L'].flatMap(side=>[1,2,3].map(n=>({
+  id:`${z}R0${n}-${side}`,
+  zone:z,
+  occupied:false,
+  lotNo:'',
+  qty:0
+}))));
+
+const key=()=>`cold-room-html-${room}`;
+
+function roomData(n){
+  try{
+    const data = JSON.parse(localStorage.getItem(`cold-room-html-${n}`));
+    return data ? data.map(s => ({ lotNo: '', qty: 0, ...s })) : defaults();
+  }catch{
+    return defaults();
+  }
+}
+
+function load(){
+  if(room===0){render();return}
+  shelves=roomData(room);
+  render();
+}
+
+function save(){
+  if(room>0) localStorage.setItem(key(), JSON.stringify(shelves));
+}
+
+function render(){
+  rooms.innerHTML=[0,1,2,3,4].map(n=>`<button class="${n===room?'active':''}" onclick="switchRoom(${n})">${n===0?'ภาพรวมผู้บริหาร':'ห้องเย็น '+n}</button>`).join('');
+  staffBtn.textContent=staff?'✓ ออกจากระบบพนักงาน':'👤 เข้าสู่ระบบพนักงาน';
+  
+  if(room===0){renderOverview();return}
+  
+  filters.classList.remove('hide');
+  racks.className='racks';
+  
+  const zones=[...new Set(shelves.map(s=>s.zone))],
+        full=shelves.filter(s=>s.occupied).length,
+        p=shelves.length?Math.round(full/shelves.length*100):0;
+        
+  subtitle.textContent=`ห้องเย็น ${String(room).padStart(2,'0')} · ${staff?'เข้าสู่ระบบพนักงานแล้ว':admin?'โหมด Admin':'ดูสถานะออนไลน์'}`;
+  total.textContent=shelves.length;
+  empty.textContent=shelves.length-full;
+  document.querySelector('#full').textContent=full;
+  percent.textContent=p+'%';
+  bar.style.width=p+'%';
+  remain.textContent=`เหลือพื้นที่ว่าง ${shelves.length-full} ตำแหน่ง · ${zones.length} โซน`;
+  
+  notice.className='notice'+(locked?' locked':'');
+  notice.innerHTML=locked?'🔒 <span><b>ระบบถูกล็อกโดย Admin</b><small>ไม่สามารถเปลี่ยนสถานะได้</small></span>':
+    staff||admin?'✓ <span><b>พร้อมแจ้งสถานะ</b><small>กด Location เพื่อบันทึก/แก้ไข Lot และจำนวนสินค้า</small></span>':
+    '👁 <span><b>กำลังดูแบบออนไลน์</b><small>ดูได้อย่างเดียว ต้องเข้าสู่ระบบพนักงานก่อนแก้ไข</small></span>';
+
+  racks.innerHTML=zones.map(z=>{
+    const all=shelves.filter(s=>s.zone===z),
+          list=all.filter(s=>filter==='all'||(filter==='full'?s.occupied:!s.occupied));
+          
+    return `<article class="rack">
+      <div class="rackHead"><span>โซน ${z}</span><small>${all.filter(s=>s.occupied).length}/${all.length} ใช้งาน</small></div>
+      <div class="list">${list.map(s=>`
+        <button class="shelf ${s.occupied?'full':'empty'}" ${locked||(!staff&&!admin)?'disabled':''} onclick="openStockModal('${s.id}')">
+          <span style="font-size:14px;">${s.id}</span>
+          <div class="crateInfo">
+            ${s.occupied ? `
+              <span class="lotTag"><b>LOT:</b> ${s.lotNo||'-'}</span>
+              <span class="qtyTag"><b>จำนวน:</b> ${s.qty||0}</span>
+            ` : '<span class="emptyTag">ว่าง</span>'}
+          </div>
+          <span class="status">${s.occupied?'มีสินค้า':'ว่าง'}</span>
+        </button>
+      `).join('')||'<p>ไม่มีรายการ</p>'}</div>
+    </article>`
+  }).join('');
+}
+
+function renderOverview(){
+  const data=[1,2,3,4].map(n=>{
+    const list=roomData(n), used=list.filter(s=>s.occupied).length;
+    return{n,total:list.length,used,empty:list.length-used,p:list.length?Math.round(used/list.length*100):0}
+  }),
+  all=data.reduce((a,x)=>({total:a.total+x.total,used:a.used+x.used,empty:a.empty+x.empty}),{total:0,used:0,empty:0}),
+  p=all.total?Math.round(all.used/all.total*100):0;
+
+  subtitle.textContent='ภาพรวมผู้บริหาร · สถานะห้องเย็นทั้ง 4 ห้อง';
+  total.textContent=all.total;
+  empty.textContent=all.empty;
+  document.querySelector('#full').textContent=all.used;
+  percent.textContent=p+'%';
+  bar.style.width=p+'%';
+  remain.textContent=`เหลือพื้นที่ว่างรวม ${all.empty} ตำแหน่ง`;
+  filters.classList.add('hide');
+  notice.className='notice';
+  notice.innerHTML='📊 <span><b>รายงานภาพรวมทั้ง 4 ห้องเย็น</b><small>กดการ์ดห้องเพื่อดูรายละเอียด</small></span>';
+  racks.className='';
+  racks.innerHTML=`
+    <div class="overviewGrid">${data.map(x=>`
+      <article class="roomSummary" onclick="switchRoom(${x.n})">
+        <h3>ห้องเย็น ${x.n}<span>${x.p}% ใช้งาน</span></h3>
+        <div class="roomMetrics">
+          <div><b>${x.total}</b><small>ทั้งหมด</small></div>
+          <div><b>${x.empty}</b><small>ว่าง</small></div>
+          <div><b>${x.used}</b><small>มีสินค้า</small></div>
+        </div>
+        <div class="roomProgress"><i style="width:${x.p}%"></i></div>
+      </article>`).join('')}
+    </div>
+    <h3 class="chartTitle">กราฟเปรียบเทียบการใช้พื้นที่</h3>
+    <div class="chart" role="img" aria-label="กราฟเปอร์เซ็นต์การใช้พื้นที่ห้องเย็นทั้ง 4 ห้อง">${data.map(x=>`
+      <div class="chartCol">
+        <span class="chartValue">${x.p}%</span>
+        <div class="chartBar" style="height:${Math.max(2,x.p)*2}px"></div>
+        <span class="chartLabel">ห้อง ${x.n}</span>
+      </div>`).join('')}
+    </div>
+    <p class="overviewHint">กราฟแสดงสัดส่วน Location ที่มีสินค้าในแต่ละห้อง</p>`;
+}
+
+function switchRoom(n){
+  if(room>0) save();
+  room=n;
+  filter='all';
+  load();
+}
+
+// Modal สำหรับจัดการข้อมูล Lot และ จำนวนสินค้า
+function openStockModal(id){
+  if(locked || (!staff && !admin)) return;
+  const item = shelves.find(s => s.id === id);
+  if(!item) return;
+
+  modal(`
+    <h2>จัดการข้อมูลสินค้า (${id})</h2>
+    <form onsubmit="saveStock(event, '${id}')">
+      <label>เลข Lot สินค้า (Lot No.)
+        <input id="modalLot" type="text" value="${item.lotNo || ''}" placeholder="ระบุเลข Lot" required>
+      </label>
+      <label>จำนวนสินค้า (Quantity)
+        <input id="modalQty" type="number" min="1" value="${item.qty || 1}" placeholder="ระบุจำนวน" required>
+      </label>
+      <p class="error" id="err"></p>
+      <button class="primary" type="submit">💾 บันทึกข้อมูลเข้าตำแหน่งนี้</button>
+      ${item.occupied ? `<button type="button" class="primary btn-danger" onclick="clearStock('${id}')">🗑️ เคลียร์พื้นที่ (เบิกสินค้าออก)</button>` : ''}
+    </form>
+  `);
+}
+
+function saveStock(e, id){
+  e.preventDefault();
+  const lot = document.getElementById('modalLot').value.trim();
+  const qty = parseInt(document.getElementById('modalQty').value, 10);
+
+  if(!lot){
+    document.getElementById('err').textContent = 'กรุณากรอกเลข Lot';
+    return;
+  }
+
+  shelves = shelves.map(s => s.id === id ? { ...s, occupied: true, lotNo: lot, qty: qty } : s);
+  save();
+  closeModal();
+  render();
+}
+
+function clearStock(id){
+  if(!confirm(`ต้องการเคลียร์สินค้าออกจากตำแหน่ง ${id} หรือไม่?`)) return;
+  shelves = shelves.map(s => s.id === id ? { ...s, occupied: false, lotNo: '', qty: 0 } : s);
+  save();
+  closeModal();
+  render();
+}
+
+filters.onclick=e=>{
+  if(!e.target.dataset.filter)return;
+  filter=e.target.dataset.filter;
+  [...filters.children].forEach(b=>b.classList.toggle('active',b===e.target));
+  render();
+};
+
+function modal(html){
+  modalRoot.innerHTML=`<div class="modalBg" onclick="if(event.target===this)closeModal()"><section class="modal"><button class="close" onclick="closeModal()">×</button>${html}</section></div>`
+}
+function closeModal(){modalRoot.innerHTML=''}
+
+staffBtn.onclick=()=>{
+  if(staff){staff=false;render();return}
+  modal(`<h2>เข้าสู่ระบบพนักงาน</h2><p>กรอกรหัสก่อนแจ้งสถานะสินค้า</p><form onsubmit="staffLogin(event)"><label>รหัสพนักงาน<input id="pin" type="password" inputmode="numeric" autofocus></label><p class="error" id="err"></p><button class="primary">เข้าสู่ระบบ</button></form>`)
+};
+function staffLogin(e){
+  e.preventDefault();
+  if(pin.value!==STAFF_PIN){err.textContent='รหัสพนักงานไม่ถูกต้อง';return}
+  staff=true;closeModal();render();
+}
+
+adminBtn.onclick=()=>{
+  if(room===0){alert('กรุณาเลือกห้องเย็นที่ต้องการจัดการก่อน');return}
+  if(admin){adminPanel();return}
+  modal(`<h2>เข้าสู่โหมด Admin</h2><form onsubmit="adminLogin(event)"><label>รหัส Admin<input id="pin" type="password" inputmode="numeric" autofocus></label><p class="error" id="err"></p><button class="primary">เข้าสู่ระบบ</button></form>`)
+};
+function adminLogin(e){
+  e.preventDefault();
+  if(pin.value!==ADMIN_PIN){err.textContent='รหัส Admin ไม่ถูกต้อง';return}
+  admin=true;adminPanel();
+}
+
+function adminPanel(){
+  const zones=[...new Set(shelves.map(s=>s.zone))];
+  modal(`<h2>จัดการห้องเย็น ${room}</h2>
+    <div class="adminTools">
+      <button onclick="toggleLock()">${locked?'🔓 ปลดล็อก':'🔒 ล็อกการคลิก'}</button>
+      <button onclick="admin=false;closeModal();render()">ออกจาก Admin</button>
+    </div>
+    <h3>เพิ่มโซน</h3>
+    <form onsubmit="addZone(event)">
+      <label>ชื่อโซน<input id="zone" placeholder="H" required></label>
+      <label>Location<textarea id="locations" rows="4" placeholder="HR01-U\nHR02-U\nHR03-U" required></textarea></label>
+      <p class="error" id="err"></p>
+      <button class="primary">เพิ่มโซน</button>
+    </form>
+    <h3>โซนปัจจุบัน</h3>
+    <div class="zones">${zones.map(z=>`<div class="zoneRow"><b>โซน ${z}</b><button onclick="deleteZone('${z}')">ลบ</button></div>`).join('')}</div>`);
+}
+
+function toggleLock(){
+  locked=!locked;
+  localStorage.setItem('cold-room-locked',locked);
+  adminPanel();
+  render();
+}
+
+function addZone(e){
+  e.preventDefault();
+  const z=zone.value.trim().toUpperCase(),
+        ids=locations.value.split(/[\n,]+/).map(x=>x.trim().toUpperCase()).filter(Boolean);
+  if(shelves.some(s=>s.zone===z)){err.textContent='มีชื่อโซนนี้แล้ว';return}
+  if(ids.some(id=>shelves.some(s=>s.id===id))){err.textContent='มี Location ซ้ำ';return}
+  shelves.push(...ids.map(id=>({id,zone:z,occupied:false,lotNo:'',qty:0})));
+  save();
+  adminPanel();
+  render();
+}
+
+function deleteZone(z){
+  if(!confirm(`ลบโซน ${z} และ Location ทั้งหมดหรือไม่?`))return;
+  shelves=shelves.filter(s=>s.zone!==z);
+  save();
+  adminPanel();
+  render();
+}
+
+load();
+</script>
+</body>
+</html>
